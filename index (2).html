@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كن بطل الأمن السيبراني - فيديو تعليمي تفاعلي</title>
+    <!-- تحميل Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط القاهرة (Cairo) المناسب للأطفال والعناوين الكرتونية -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة Tone.js للمؤثرات الصوتية التفاعلية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* حركات كرتونية مخصصة للمشاهد */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes pulseDanger {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px 10px rgba(239, 68, 68, 0.4); }
+        }
+        @keyframes shieldGlow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8)); }
+            50% { filter: drop-shadow(0 0 20px rgba(56, 189, 248, 1)); }
+        }
+        @keyframes bounceVirus {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(15px, -15px) rotate(15deg); }
+        }
+
+        .anim-float { animation: float 3s ease-in-out infinite; }
+        .anim-pop { animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .anim-danger { animation: pulseDanger 1.2s infinite; }
+        .anim-shield { animation: shieldGlow 2s infinite; }
+        .anim-virus { animation: bounceVirus 2s ease-in-out infinite; }
+
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- الشريط العلوي: العنوان وحالة الصوت -->
+    <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-4 mb-4 bg-slate-800/80 backdrop-blur-md p-4 rounded-2xl border border-slate-700 shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg anim-shield">
+                <!-- أيقونة الدرع -->
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-l from-sky-300 to-amber-300">
+                    كن بطل الأمن السيبراني
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400">فيديو تعليمي كرتوني تفاعلي (المدة: 02:30)</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="toggleVoiceBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold transition border border-slate-600" title="تفعيل أو كتم القراءة الصوتية">
+                <span id="voiceIcon">🔊</span>
+                <span id="voiceStatusText" class="hidden sm:inline">التعليق الصوتي: مفعل</span>
+            </button>
+            <button id="toggleScriptBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 text-sm font-bold transition border border-indigo-500/40">
+                <span>📜</span>
+                <span>الاسكربت الكامل</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- شاشة العرض الكرتونية الرئيسية (16:9 متجاوبة) -->
+    <main class="w-full max-w-5xl flex-grow flex flex-col items-center justify-center">
+        <div id="videoStage" class="relative w-full aspect-video max-h-[65vh] bg-gradient-to-b from-sky-900 via-indigo-950 to-slate-900 rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-700/80 flex flex-col justify-between">
+            
+            <!-- خلفية زخرفية كرتونية -->
+            <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+            <!-- الشريط العلوي داخل الفيديو: رقم المشهد + النص البارز على الشاشة -->
+            <div class="relative z-20 flex flex-wrap items-center justify-between p-4 sm:p-6 gap-2">
+                <span id="sceneBadge" class="px-3 py-1 rounded-full bg-slate-900/70 backdrop-blur-sm text-sky-300 text-xs sm:text-sm font-bold border border-sky-500/30">
+                    المشهد 1 / 7 • 0:00 - 0:20
+                </span>
+
+                <!-- النص على الشاشة (On-Screen Text) -->
+                <div id="onScreenBanner" class="anim-pop px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-sm sm:text-xl shadow-lg border-2 border-amber-200">
+                    كن بطل الأمن السيبراني
+                </div>
+            </div>
+
+            <!-- مسرح الرسوم المتحركة (يتم تحديثه برمجياً لكل مشهد) -->
+            <div id="animationCanvas" class="relative z-10 flex-grow flex items-center justify-center p-4 overflow-hidden">
+                <!-- محتوى المشهد يظهر هنا -->
+            </div>
+
+            <!-- شريط الترجمة والحوار السفلي داخل الفيديو -->
+            <div class="relative z-20 p-3 sm:p-5 bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent">
+                <div class="max-w-3xl mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-xl flex items-start gap-3 sm:gap-4">
+                    <!-- صورة المتحدث الحالي (سليم أو كابتن أمان) -->
+                    <div id="speakerAvatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex-shrink-0 flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2">
+                        👦
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between mb-1">
+                            <span id="speakerName" class="text-xs sm:text-sm font-black text-amber-400">سليم</span>
+                            <span id="speakingIndicator" class="hidden text-xs text-emerald-400 font-bold animate-pulse">● يتحدث الآن...</span>
+                        </div>
+                        <p id="subtitleText" class="text-sm sm:text-lg font-semibold leading-relaxed text-slate-100">
+                            اضغط على زر "تشغيل الفيديو" لبدء المغامرة التعليمية!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة البداية (Overlay) قبل التشغيل -->
+            <div id="startOverlay" class="absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center mb-4 shadow-2xl anim-float border-4 border-sky-300">
+                    <span class="text-5xl">🛡️</span>
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-black text-white mb-2">مستعد لتصبح بطل الأمن السيبراني؟</h2>
+                <p class="text-slate-300 text-sm sm:text-base max-w-md mb-6">
+                    انضم إلى <strong>سليم</strong> و<strong>كابتن أمان</strong> في رحلة كرتونية ممتعة لتعلم كيف تحمي نفسك وأجهزتك على الإنترنت!
+                </p>
+                <button id="bigPlayBtn" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg sm:text-xl shadow-xl transform transition hover:scale-105 active:scale-95 flex items-center gap-3">
+                    <span>▶</span>
+                    <span>تشغيل الفيديو الكرتوني</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- لوحة التحكم في الفيديو (خارج إطار العرض) -->
+        <div class="w-full mt-4 bg-slate-800/90 backdrop-blur-md p-4 rounded-2xl border border-slate-700 shadow-xl">
+            <!-- شريط التقدم الزمني (0:00 إلى 2:30) -->
+            <div class="flex items-center gap-3 mb-3">
+                <span id="currentTimeDisplay" class="text-xs sm:text-sm font-mono font-bold text-sky-400 w-12 text-center">00:00</span>
+                <div id="progressBarContainer" class="flex-grow h-3 bg-slate-700 rounded-full overflow-hidden cursor-pointer relative group">
+                    <div id="progressBarFill" class="h-full bg-gradient-to-l from-sky-400 to-amber-400 w-0 transition-all duration-200 rounded-full"></div>
+                </div>
+                <span class="text-xs sm:text-sm font-mono font-bold text-slate-400 w-12 text-center">02:30</span>
+            </div>
+
+            <!-- أزرار التحكم والتنقل بين المشاهد -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="prevSceneBtn" class="p-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold transition disabled:opacity-40" title="المشهد السابق">
+                        ⏭️ السابق
+                    </button>
+                    <button id="playPauseBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black shadow-lg transition flex items-center gap-2">
+                        <span id="playPauseIcon">▶</span>
+                        <span id="playPauseLabel">تشغيل</span>
+                    </button>
+                    <button id="nextSceneBtn" class="p-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold transition disabled:opacity-40" title="المشهد التالي">
+                        التالي ⏮️
+                    </button>
+                </div>
+
+                <!-- أزرار الاختيار السريع للمشاهد الـ 7 -->
+                <div id="sceneDots" class="flex items-center gap-1.5 flex-wrap">
+                    <!-- يتم توليد الأزرار برمجياً -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة منبثقة لعرض جدول الاسكربت الكامل (Modal) -->
+    <div id="scriptModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
+                <h3 class="text-lg sm:text-xl font-black text-sky-400">📜 اسكربت الفيديو الكرتوني (مُحدّث ومُقسّم للأدوار)</h3>
+                <button id="closeScriptModal" class="w-10 h-10 rounded-xl bg-slate-700 hover:bg-red-500/80 text-white font-bold flex items-center justify-center transition">✕</button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4" id="scriptTableContent">
+                <!-- يتم ملء جدول الاسكربت هنا -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * بيانات مشاهد الفيديو الكرتوني "كن بطل الأمن السيبراني"
+         * المدة الإجمالية: 150 ثانية (دقيقتان و30 ثانية)
+         * تم تقسيم الحوار بين "سليم" و"كابتن أمان" وتصحيح ترقيم الخطوة 4.
+         */
+        const SCENES = [
+            {
+                id: 1,
+                startTime: 0,
+                endTime: 20,
+                timeLabel: "0:00 – 0:20",
+                speaker: "سليم",
+                avatar: "👦",
+                avatarBg: "bg-amber-500/20 border-amber-400 text-amber-300",
+                voiceover: "مرحبًا بكم! أنا سليم، وأحب الألعاب والإنترنت. لكن هل تعلمون أن أجهزتنا ومعلوماتنا تحتاج حماية مثل بيتنا تمامًا؟",
+                onScreenText: "كن بطل الأمن السيبراني",
+                visualDesc: "طفل كرتوني سعيد يفتح لابتوب، وفجأة يظهر بطل صغير لطيف بعباءة زرقاء ودرع حماية خلفه في غرفة مشرقة.",
+                renderVisual: () => `
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 w-full anim-pop">
+                        <!-- شخصية سليم واللابتوب -->
+                        <div class="relative flex flex-col items-center bg-slate-800/70 p-5 rounded-3xl border-2 border-amber-400/50 shadow-xl">
+                            <div class="text-6xl sm:text-7xl mb-2 anim-float">👦</div>
+                            <div class="px-4 py-2 bg-slate-700 rounded-xl border border-slate-500 flex items-center gap-2">
+                                <span class="text-2xl">💻</span>
+                                <span class="text-xs font-bold text-amber-300">سليم</span>
+                            </div>
+                        </div>
+                        <!-- ظهور كابتن أمان -->
+                        <div class="relative flex flex-col items-center bg-sky-900/60 p-5 rounded-3xl border-2 border-sky-400 shadow-2xl anim-shield">
+                            <div class="absolute -top-3 -right-3 bg-sky-500 text-slate-950 text-xs font-black px-2 py-1 rounded-full">بطل الحماية!</div>
+                            <div class="text-6xl sm:text-7xl mb-2">🦸‍♂️🛡️</div>
+                            <div class="px-4 py-1 bg-sky-500/30 rounded-xl border border-sky-400 text-xs font-bold text-sky-200">
+                                كابتن أمان
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                startTime: 20,
+                endTime: 40,
+                timeLabel: "0:20 – 0:40",
+                speaker: "كابتن أمان",
+                avatar: "🦸‍♂️",
+                avatarBg: "bg-sky-500/20 border-sky-400 text-sky-300",
+                voiceover: "الأمن السيبراني هو حماية أجهزتنا كالموبايل والكمبيوتر، ومعلوماتنا كالصور وأرقام الهواتف. تخيّل أن كلمة السر هي مفتاح بيتك؛ لو أعطيته لغريب سيدخل ويأخذ أشياءك!",
+                onScreenText: "مفتاح بيتك = كلمة مرورك",
+                visualDesc: "مشهد مقارن: باب بيت وقفل ومفتاح يتحول بسلاسة إلى شاشة تسجيل دخول عليها كلمة مرور ودرع أمان.",
+                renderVisual: () => `
+                    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-8 w-full anim-pop">
+                        <!-- الجانب الأول: البيت والمفتاح -->
+                        <div class="flex flex-col items-center bg-amber-950/60 p-5 rounded-3xl border-2 border-amber-400/60 w-40 sm:w-52">
+                            <div class="text-5xl sm:text-6xl mb-2">🏠🔑</div>
+                            <span class="text-sm font-black text-amber-300 text-center">مفتاح بيتك</span>
+                            <span class="text-xs text-slate-300 text-center mt-1">لا تعطه للغرباء</span>
+                        </div>
+                        <!-- سهم التحول -->
+                        <div class="text-3xl sm:text-4xl font-black text-sky-400 animate-pulse">⬅️ = ➡️</div>
+                        <!-- الجانب الثاني: شاشة الدخول والدرع -->
+                        <div class="flex flex-col items-center bg-sky-950/70 p-5 rounded-3xl border-2 border-sky-400 w-44 sm:w-56 anim-shield">
+                            <div class="text-5xl sm:text-6xl mb-2">🔐🛡️</div>
+                            <div class="bg-slate-900 px-3 py-1 rounded-lg border border-sky-500/50 text-sky-300 font-mono text-sm tracking-widest">
+                                ********
+                            </div>
+                            <span class="text-xs font-bold text-sky-200 mt-2">كلمة مرورك السرية</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                startTime: 40,
+                endTime: 65,
+                timeLabel: "0:40 – 1:05",
+                speaker: "كابتن أمان",
+                avatar: "🦸‍♂️",
+                avatarBg: "bg-sky-500/20 border-sky-400 text-sky-300",
+                voiceover: "لنكن أبطالًا بخطة أمان من أربع خطوات: أولًا، كلمة مرور قوية يصعب تخمينها، ونغيّرها كل ثلاثة شهور. ثانيًا، نشارك الهوايات والرسومات والأفكار الإيجابية، ولا ننشر صورنا الشخصية أو رقم الهاتف أو العنوان أو المدرسة.",
+                onScreenText: "1. كلمة مرور قوية (كل 3 شهور) | 2. مشاركة آمنة",
+                visualDesc: "بطل الأمن السيبراني يرفع لوحتين كرتونيتين: الأولى عليها قفل قوي ورمز 3 شهور، والثانية عليها رسومات وهوايات بعلامة صح، وصورة شخصية وعنوان بعلامة خطأ لطيفة.",
+                renderVisual: () => `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl anim-pop">
+                        <!-- اللوحة الأولى -->
+                        <div class="bg-slate-800/90 p-4 rounded-2xl border-2 border-sky-400 flex flex-col items-center text-center shadow-lg">
+                            <span class="px-2 py-0.5 bg-sky-500 text-slate-950 font-black text-xs rounded-full mb-2">الخطوة 1</span>
+                            <div class="text-4xl mb-2">🔒📅</div>
+                            <h4 class="font-black text-sky-300 text-base">كلمة مرور قوية</h4>
+                            <p class="text-xs text-slate-300 mt-1">نغيّرها كل <strong>3 شهور</strong></p>
+                        </div>
+                        <!-- اللوحة الثانية -->
+                        <div class="bg-slate-800/90 p-4 rounded-2xl border-2 border-emerald-400 flex flex-col items-center text-center shadow-lg">
+                            <span class="px-2 py-0.5 bg-emerald-400 text-slate-950 font-black text-xs rounded-full mb-2">الخطوة 2</span>
+                            <div class="flex items-center gap-4 my-1">
+                                <div class="bg-emerald-500/20 border border-emerald-400 px-3 py-1 rounded-xl">
+                                    <span class="text-2xl">🎨⚽</span>
+                                    <div class="text-[11px] text-emerald-300 font-bold">✅ هوايات</div>
+                                </div>
+                                <div class="bg-rose-500/20 border border-rose-400 px-3 py-1 rounded-xl">
+                                    <span class="text-2xl">📸🏠</span>
+                                    <div class="text-[11px] text-rose-300 font-bold">❌ بيانات خاصة</div>
+                                </div>
+                            </div>
+                            <h4 class="font-black text-emerald-300 text-sm mt-1">مشاركة آمنة وذكية</h4>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                startTime: 65,
+                endTime: 85,
+                timeLabel: "1:05 – 1:25",
+                speaker: "كابتن أمان",
+                avatar: "🦸‍♂️",
+                avatarBg: "bg-sky-500/20 border-sky-400 text-sky-300",
+                voiceover: "ثالثًا، لا نتحدث مع الغرباء أو أي شخص يجعلنا نشعر بعدم الارتياح. ورابعًا، نستخدم برامج الحماية من الفيروسات.",
+                onScreenText: "3. لا للغرباء | 4. برامج الحماية من الفيروسات",
+                visualDesc: "سليم يغلق نافذة دردشة مع شخصية غامضة بابتسامة واثقة، ثم يظهر درع حماية يصد فيروسات كرتونية صغيرة.",
+                renderVisual: () => `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl anim-pop">
+                        <!-- الخطوة 3: حظر الغرباء -->
+                        <div class="bg-slate-800/90 p-4 rounded-2xl border-2 border-amber-400 flex flex-col items-center text-center">
+                            <span class="px-2 py-0.5 bg-amber-400 text-slate-950 font-black text-xs rounded-full mb-2">الخطوة 3</span>
+                            <div class="flex items-center gap-3 text-4xl my-1">
+                                <span>🕵️</span>
+                                <span class="text-rose-500 font-black">🚫</span>
+                                <span>😊</span>
+                            </div>
+                            <h4 class="font-black text-amber-300 text-base">لا للغرباء</h4>
+                            <p class="text-xs text-slate-300 mt-1">نغلق المحادثة ونخبر والدينا</p>
+                        </div>
+                        <!-- الخطوة 4: مكافحة الفيروسات -->
+                        <div class="bg-slate-800/90 p-4 rounded-2xl border-2 border-sky-400 flex flex-col items-center text-center">
+                            <span class="px-2 py-0.5 bg-sky-400 text-slate-950 font-black text-xs rounded-full mb-2">الخطوة 4</span>
+                            <div class="flex items-center gap-2 text-4xl my-1">
+                                <span class="anim-shield">🛡️</span>
+                                <span class="text-2xl anim-virus">🦠👾</span>
+                            </div>
+                            <h4 class="font-black text-sky-300 text-base">برامج الحماية</h4>
+                            <p class="text-xs text-slate-300 mt-1">درع قوي يصد الفيروسات</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                startTime: 85,
+                endTime: 110,
+                timeLabel: "1:25 – 1:50",
+                speaker: "كابتن أمان",
+                avatar: "🦸‍♂️",
+                avatarBg: "bg-sky-500/20 border-sky-400 text-sky-300",
+                voiceover: "احذر من برمجية التخويف؛ كرسالة تقول فجأة: جهازك مصاب بفيروس اضغط هنا! الحل: نتجاهلها ولا نضغط على الرابط ونتأكد من المصدر.",
+                onScreenText: "لا تضغط على روابط التخويف!",
+                visualDesc: "رسالة تحذير حمراء وميّضة تظهر على الشاشة؛ سليم يبتعد ولا يضغط، والبطل يشير إلى زر الإغلاق والتأكد من المصدر.",
+                renderVisual: () => `
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 w-full max-w-2xl anim-pop">
+                        <!-- نافذة التخويف الوهمية -->
+                        <div class="bg-rose-950/90 border-4 border-rose-500 p-4 rounded-2xl text-center max-w-xs anim-danger">
+                            <div class="flex justify-between items-center border-b border-rose-500/40 pb-1 mb-2">
+                                <span class="text-xs font-black text-rose-300">⚠️ تحذير مزيف!</span>
+                                <span class="bg-rose-600 text-white text-xs px-2 py-0.5 rounded font-bold">✕ أغلق</span>
+                            </div>
+                            <p class="text-sm font-black text-white mb-2">"جهازك مصاب بفيروس! اضغط هنا فوراً!"</p>
+                            <div class="inline-block px-3 py-1 bg-slate-800 text-rose-400 text-xs font-bold rounded-lg border border-rose-500">
+                                🛑 فخ! لا تضغط أبداً
+                            </div>
+                        </div>
+                        <!-- رد فعل سليم وكابتن أمان -->
+                        <div class="flex flex-col items-center bg-slate-800/80 p-4 rounded-2xl border border-emerald-400">
+                            <div class="text-5xl mb-2">🙅‍♂️🦸‍♂️</div>
+                            <span class="text-xs font-black text-emerald-300">نتجاهلها ونغلقها بأمان!</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                startTime: 110,
+                endTime: 130,
+                timeLabel: "1:50 – 2:10",
+                speaker: "كابتن أمان",
+                avatar: "🦸‍♂️",
+                avatarBg: "bg-sky-500/20 border-sky-400 text-sky-300",
+                voiceover: "واحذر من انتحال الصفة؛ لو طلب منك شخص أو جهة مشهورة معلوماتك الشخصية، لا تشاركها أبدًا لأنها قد تُسرق بياناتك وأموالك.",
+                onScreenText: "لا تشارك معلوماتك الشخصية",
+                visualDesc: "شخصية كرتونية متنكرة بزي مشهور تطلب بيانات، وسليم يرفض بحزم بينما يحمي البطل صندوق البيانات.",
+                renderVisual: () => `
+                    <div class="flex flex-wrap items-center justify-center gap-6 w-full anim-pop">
+                        <!-- المنتحل المتنكر -->
+                        <div class="bg-purple-950/70 border-2 border-purple-400 p-4 rounded-2xl text-center w-44">
+                            <div class="text-5xl mb-1">🎭🥸</div>
+                            <span class="text-xs font-black text-purple-300 block">منتحل شخصية</span>
+                            <span class="text-[11px] text-slate-300">"أعطني رقمك السري!"</span>
+                        </div>
+                        <!-- علامة المنع -->
+                        <div class="text-4xl font-black text-rose-500">✋🛑</div>
+                        <!-- حماية صندوق البيانات -->
+                        <div class="bg-sky-950/80 border-2 border-sky-400 p-4 rounded-2xl text-center w-48 anim-shield">
+                            <div class="text-5xl mb-1">🛡️📦</div>
+                            <span class="text-xs font-black text-sky-300 block">صندوق بياناتك محمي</span>
+                            <span class="text-[11px] text-emerald-300">سليم يرفض المشاركة بحزم</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                startTime: 130,
+                endTime: 150,
+                timeLabel: "2:10 – 2:30",
+                speaker: "سليم وكابتن أمان",
+                avatar: "🏆",
+                avatarBg: "bg-emerald-500/20 border-emerald-400 text-emerald-300",
+                voiceover: "والآن دورك يا بطل: لو ظهرت لك رسالة تخويف فجأة، ماذا ستفعل؟ أخبرنا في التعليقات وابقَ آمنًا على الإنترنت!",
+                onScreenText: "ماذا ستفعل؟ أخبرنا!",
+                visualDesc: "البطل وسليم يقفان جنبًا إلى جنب بوضعية الأبطال، وعلامة استفهام ملونة تظهر أمام الشاشة مع شعار الدرس.",
+                renderVisual: () => `
+                    <div class="flex flex-col items-center justify-center text-center anim-pop">
+                        <div class="flex items-center gap-4 text-6xl sm:text-7xl mb-3">
+                            <span class="anim-float">👦</span>
+                            <span class="text-5xl sm:text-6xl text-amber-400 font-black animate-bounce">❓</span>
+                            <span class="anim-shield">🦸‍♂️</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-sky-500/20 via-amber-500/20 to-emerald-500/20 border-2 border-amber-400 px-6 py-3 rounded-2xl max-w-md">
+                            <h3 class="text-lg sm:text-xl font-black text-amber-300 mb-1">أنت الآن بطل الأمن السيبراني! 🌟</h3>
+                            <p class="text-xs sm:text-sm text-slate-200">لو ظهرت لك رسالة تخويف فجأة، ماذا ستفعل؟</p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // متغيرات حالة المشغل
+        const TOTAL_DURATION = 150; // دقيقتان و30 ثانية
+        let currentTime = 0;
+        let currentSceneIndex = 0;
+        let isPlaying = false;
+        let voiceEnabled = true;
+        let timerInterval = null;
+        let synth = window.speechSynthesis;
+
+        // عناصر الواجهة
+        const animationCanvas = document.getElementById('animationCanvas');
+        const sceneBadge = document.getElementById('sceneBadge');
+        const onScreenBanner = document.getElementById('onScreenBanner');
+        const speakerAvatar = document.getElementById('speakerAvatar');
+        const speakerName = document.getElementById('speakerName');
+        const subtitleText = document.getElementById('subtitleText');
+        const speakingIndicator = document.getElementById('speakingIndicator');
+        const progressBarFill = document.getElementById('progressBarFill');
+        const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playPauseIcon = document.getElementById('playPauseIcon');
+        const playPauseLabel = document.getElementById('playPauseLabel');
+        const startOverlay = document.getElementById('startOverlay');
+        const sceneDotsContainer = document.getElementById('sceneDots');
+
+        // تهيئة مؤثر صوتي بسيط باستخدام Tone.js عند الانتقال بين المشاهد
+        function playTransitionChime() {
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context.state === 'running') {
+                    const chime = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.4 }
+                    }).toDestination();
+                    chime.volume.value = -14;
+                    chime.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => chime.triggerAttackRelease("G5", "16n"), 100);
+                }
+            } catch (e) {
+                // تجاهل أخطاء الصوت في حال عدم تفاعل المستخدم بعد
+            }
+        }
+
+        // نطق التعليق الصوتي باللغة العربية (Web Speech API)
+        function speakText(text, speaker) {
+            if (!synth) return;
+            synth.cancel(); // إيقاف أي قراءة سابقة
+
+            if (!voiceEnabled || !isPlaying) {
+                speakingIndicator.classList.add('hidden');
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            // تمييز نبرة صوت سليم (أعلى قليلاً) عن كابتن أمان (أعمق قليلاً)
+            utterance.pitch = speaker === 'سليم' ? 1.25 : 0.95;
+            utterance.rate = 0.98;
+
+            utterance.onstart = () => speakingIndicator.classList.remove('hidden');
+            utterance.onend = () => speakingIndicator.classList.add('hidden');
+            utterance.onerror = () => speakingIndicator.classList.add('hidden');
+
+            synth.speak(utterance);
+        }
+
+        // تنسيق الثواني إلى MM:SS
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = Math.floor(sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // تحديث واجهة المشهد المعروض
+        function renderScene(index, shouldSpeak = true) {
+            currentSceneIndex = index;
+            const scene = SCENES[index];
+
+            sceneBadge.textContent = `المشهد ${scene.id} / ${SCENES.length} • ${scene.timeLabel}`;
+            
+            // إعادة تشغيل حركة النص العلوي
+            onScreenBanner.classList.remove('anim-pop');
+            void onScreenBanner.offsetWidth;
+            onScreenBanner.classList.add('anim-pop');
+            onScreenBanner.textContent = scene.onScreenText;
+
+            // تحديث المتحدث والترجمة
+            speakerAvatar.textContent = scene.avatar;
+            speakerAvatar.className = `w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex-shrink-0 flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2 ${scene.avatarBg}`;
+            speakerName.textContent = scene.speaker;
+            subtitleText.textContent = scene.voiceover;
+
+            // رسم المشهد الكرتوني
+            animationCanvas.innerHTML = scene.renderVisual();
+
+            // تحديث أزرار المشاهد السريعة
+            document.querySelectorAll('.scene-dot').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.className = 'scene-dot px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-black text-xs transition transform scale-105';
+                } else {
+                    btn.className = 'scene-dot px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-xs transition';
+                }
+            });
+
+            if (shouldSpeak && isPlaying) {
+                playTransitionChime();
+                speakText(scene.voiceover, scene.speaker);
+            }
+        }
+
+        // تحديث شريط الوقت والتقدم
+        function updateTimeUI() {
+            currentTimeDisplay.textContent = formatTime(currentTime);
+            const percentage = (currentTime / TOTAL_DURATION) * 100;
+            progressBarFill.style.width = `${percentage}%`;
+
+            // التحقق مما إذا انتقل الوقت إلى مشهد جديد
+            const activeIdx = SCENES.findIndex(s => currentTime >= s.startTime && currentTime < s.endTime);
+            if (activeIdx !== -1 && activeIdx !== currentSceneIndex) {
+                renderScene(activeIdx, true);
+            }
+        }
+
+        // بدء التشغيل
+        async function startPlayback() {
+            startOverlay.classList.add('hidden');
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+            } catch (e) {}
+
+            if (currentTime >= TOTAL_DURATION) {
+                currentTime = 0;
+                renderScene(0, false);
+            }
+
+            isPlaying = true;
+            playPauseIcon.textContent = '⏸';
+            playPauseLabel.textContent = 'إيقاف مؤقت';
+
+            // نطق المشهد الحالي عند بدء التشغيل
+            const currentScene = SCENES[currentSceneIndex];
+            speakText(currentScene.voiceover, currentScene.speaker);
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                currentTime += 0.25;
+                if (currentTime >= TOTAL_DURATION) {
+                    currentTime = TOTAL_DURATION;
+                    updateTimeUI();
+                    pausePlayback();
+                    playPauseIcon.textContent = '🔄';
+                    playPauseLabel.textContent = 'إعادة التشغيل';
+                } else {
+                    updateTimeUI();
+                }
+            }, 250);
+        }
+
+        // إيقاف مؤقت
+        function pausePlayback() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            if (synth) synth.cancel();
+            speakingIndicator.classList.add('hidden');
+            playPauseIcon.textContent = '▶';
+            playPauseLabel.textContent = 'متابعة';
+        }
+
+        // الانتقال لمشهد محدد
+        function jumpToScene(index) {
+            if (index < 0 || index >= SCENES.length) return;
+            currentTime = SCENES[index].startTime;
+            renderScene(index, isPlaying);
+            updateTimeUI();
+        }
+
+        // توليد أزرار التنقل السريع وجدول الاسكربت
+        function initUI() {
+            const scriptContainer = document.getElementById('scriptTableContent');
+
+            SCENES.forEach((scene, idx) => {
+                // زر التنقل السريع
+                const dot = document.createElement('button');
+                dot.textContent = `م${scene.id}`;
+                dot.title = `المشهد ${scene.id}: ${scene.onScreenText}`;
+                dot.className = 'scene-dot px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-xs transition';
+                dot.addEventListener('click', () => jumpToScene(idx));
+                sceneDotsContainer.appendChild(dot);
+
+                // بطاقة المشهد داخل نافذة الاسكربت
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2';
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-black">المشهد ${scene.id} (${scene.timeLabel})</span>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">المتحدث: ${scene.speaker}</span>
+                    </div>
+                    <p class="text-sm text-white font-bold">🎙️ التعليق الصوتي: <span class="font-normal text-slate-200">"${scene.voiceover}"</span></p>
+                    <p class="text-xs text-emerald-400 font-bold">📺 النص على الشاشة: ${scene.onScreenText}</p>
+                    <p class="text-xs text-slate-400">🎨 الوصف البصري: ${scene.visualDesc}</p>
+                `;
+                scriptContainer.appendChild(card);
+            });
+
+            // عرض المشهد الأول مبدئياً
+            renderScene(0, false);
+        }
+
+        // مستمعات الأحداث (Event Listeners)
+        document.getElementById('bigPlayBtn').addEventListener('click', startPlayback);
+        playPauseBtn.addEventListener('click', () => {
+            if (isPlaying) pausePlayback();
+            else startPlayback();
+        });
+
+        document.getElementById('prevSceneBtn').addEventListener('click', () => jumpToScene(currentSceneIndex - 1));
+        document.getElementById('nextSceneBtn').addEventListener('click', () => jumpToScene(currentSceneIndex + 1));
+
+        // النقر على شريط التقدم الزمني
+        document.getElementById('progressBarContainer').addEventListener('click', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            // مراعاة الاتجاه من اليمين إلى اليسار (RTL)
+            const clickX = rect.right - e.clientX;
+            const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+            currentTime = ratio * TOTAL_DURATION;
+            updateTimeUI();
+            if (isPlaying) {
+                const scene = SCENES[currentSceneIndex];
+                speakText(scene.voiceover, scene.speaker);
+            }
+        });
+
+        // كتم أو تفعيل الصوت
+        document.getElementById('toggleVoiceBtn').addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            document.getElementById('voiceIcon').textContent = voiceEnabled ? '🔊' : '🔇';
+            document.getElementById('voiceStatusText').textContent = voiceEnabled ? 'التعليق الصوتي: مفعل' : 'التعليق الصوتي: مكتوم';
+            if (!voiceEnabled && synth) {
+                synth.cancel();
+                speakingIndicator.classList.add('hidden');
+            } else if (voiceEnabled && isPlaying) {
+                const scene = SCENES[currentSceneIndex];
+                speakText(scene.voiceover, scene.speaker);
+            }
+        });
+
+        // فتح وإغلاق نافذة الاسكربت
+        const scriptModal = document.getElementById('scriptModal');
+        document.getElementById('toggleScriptBtn').addEventListener('click', () => scriptModal.classList.remove('hidden'));
+        document.getElementById('closeScriptModal').addEventListener('click', () => scriptModal.classList.add('hidden'));
+
+        // تشغيل التهيئة عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', initUI);
+    </script>
+</body>
+</html>
